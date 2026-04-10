@@ -1,0 +1,29 @@
+{% if party.name %}
+<div class="party-primary user-text">{{ party.name }}</div>
+{% endif %}
+{% if party.company_name %}
+<div class="party-company user-text">{{ party.company_name }}</div>
+{% endif %}
+{% if party.address %}
+<div class="party-address user-text">{{ party.address }}</div>
+{% endif %}
+<div class="party-meta user-text">
+  {% if party.gst_number %}
+  <div class="party-meta-row"><span class="party-meta-label">GST:</span> {{ party.gst_number }}</div>
+  {% endif %}
+  {% if party.city %}
+  <div class="party-meta-row"><span class="party-meta-label">CITY:</span> {{ party.city }}</div>
+  {% endif %}
+  {% if party.state or party.state_code %}
+  <div class="party-meta-row"><span class="party-meta-label">STATE:</span> {{ party.state }}{% if party.state_code %} ({{ party.state_code }}){% endif %}</div>
+  {% endif %}
+  {% if party.email %}
+  <div class="party-meta-row"><span class="party-meta-label">MAIL:</span> {{ party.email }}</div>
+  {% endif %}
+  {% if party.phone %}
+  <div class="party-meta-row"><span class="party-meta-label">CONTACT:</span> {{ party.phone }}</div>
+  {% endif %}
+  {% if party.pincode %}
+  <div class="party-meta-row"><span class="party-meta-label">PIN:</span> {{ party.pincode }}</div>
+  {% endif %}
+</div>

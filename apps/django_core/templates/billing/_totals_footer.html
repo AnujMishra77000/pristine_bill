@@ -1,0 +1,55 @@
+<div class="closing-block">
+  <div class="totals-wrap">
+    <table class="totals-table">
+      <tr>
+        <td class="label">Subtotal :</td>
+        <td class="amount user-text">{{ doc.totals.subtotal }}</td>
+      </tr>
+      <tr class="reserve-row{% if doc.totals.total_discount == '0.00' or doc.totals.total_discount == '0' %} is-hidden{% endif %}">
+        <td class="label">Discount :</td>
+        <td class="amount user-text">{{ doc.totals.document_discount_label }}</td>
+      </tr>
+      <tr>
+        <td class="label">Net Amount :</td>
+        <td class="amount user-text">{{ doc.totals.net_after_discount }}</td>
+      </tr>
+      <tr class="reserve-row{% if doc.totals.tax_total == '0.00' or doc.totals.tax_total == '0' %} is-hidden{% endif %}">
+        <td class="label">Tax (GST) :</td>
+        <td class="amount user-text">{{ doc.totals.tax_total }}</td>
+      </tr>
+      <tr>
+        <td class="label">Round off :</td>
+        <td class="amount user-text">{{ doc.totals.round_off }}</td>
+      </tr>
+      <tr class="grand">
+        <td class="label">Total Amount (R.S) :</td>
+        <td class="amount user-text">{{ doc.totals.rounded_total }}</td>
+      </tr>
+    </table>
+
+    <div class="amount-words user-text">Rupee System : {{ doc.amount_in_words }}</div>
+  </div>
+
+  <table class="footer-table">
+    <tr>
+      <td class="footer-left">
+        <div class="bank-title">Bank Details : <span class="user-text">{{ doc.company.bank_name|default:"PRISTINE BIOPHARMA" }}</span></div>
+        <div class="bank-row">Account No. : <span class="user-text">{{ doc.company.account_number }}</span></div>
+        <div class="bank-row">IFSC Code : <span class="user-text">{{ doc.company.ifsc_code }}</span></div>
+
+        <div class="notes-title">Description :</div>
+        <div class="notes-content user-text">{% if doc.notes %}{{ doc.notes }}{% else %}We Declare that this {{ doc.document_title|lower }} shows actual price of goods described and that all particulars are true and correct{% endif %}</div>
+        {% if doc.terms_and_conditions %}
+        <div class="notes-content small user-text">{{ doc.terms_and_conditions }}</div>
+        {% endif %}
+      </td>
+      <td class="footer-right">
+        <div class="signature-title">FOR <span class="user-text">{{ doc.company.name|default:"PRISTINE BIOPHARMA"|upper }}</span></div>
+        <div class="signature-space"></div>
+        <div class="sign-label">AUTHORIZED SIGNATURE</div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="doc-footer">This is Computer Generated Document Subject to Mumbai Jurisdiction</div>
+</div>

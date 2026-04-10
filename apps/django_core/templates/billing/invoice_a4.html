@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      @page {
+        size: A4;
+        margin: 4mm 4mm 0 4mm;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --layout-text-scale: {{ doc.layout_scale|default:"1.00" }};
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        color: #111827;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: calc(11.4px * var(--layout-text-scale));
+        text-transform: uppercase;
+      }
+
+      .sheet {
+        position: relative;
+        width: 100%;
+        height: 293mm;
+        min-height: 293mm;
+        border: none;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        page-break-after: always;
+      }
+
+      .sheet:last-of-type {
+        page-break-after: auto;
+      }
+
+      .sheet-main {
+        height: 293mm;
+        min-height: 293mm;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        padding-top: calc(5px * var(--layout-text-scale));
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        margin: 0;
+      }
+
+      .header-layout {
+        position: relative;
+        padding-top: calc(12px * var(--layout-text-scale));
+        border-bottom: 1.2px solid #4b5563;
+      }
+
+      .header-layout td {
+        vertical-align: top;
+        padding: 0;
+        border-right: none;
+      }
+
+      .header-layout td:last-child {
+        border-right: none;
+      }
+
+      .header-layout .logo-cell {
+        width: 40%;
+      }
+
+      .header-layout .title-cell {
+        width: 0%;
+      }
+
+      .header-layout .company-cell {
+        width: 60%;
+      }
+
+      .header-layout .logo-cell,
+      .header-layout .company-cell {
+        padding: 0 !important;
+      }
+
+      .logo-wrap,
+      .title-wrap,
+      .company-wrap {
+        height: auto;
+        min-height: 132px;
+        max-height: none;
+        display: flex;
+        padding: calc(8px * var(--layout-text-scale)) calc(8px * var(--layout-text-scale)) calc(6px * var(--layout-text-scale)) calc(8px * var(--layout-text-scale));
+        overflow: visible;
+      }
+
+      .logo-wrap {
+        align-items: flex-start;
+        justify-content: flex-start;
+        background: transparent;
+        padding: calc(8px * var(--layout-text-scale)) 0 0 0 !important;
+      }
+
+      .title-wrap {
+        display: none;
+      }
+
+      .company-wrap {
+        align-items: flex-start;
+        justify-content: flex-start;
+        background: transparent;
+        padding: calc(8px * var(--layout-text-scale)) 0 0 0 !important;
+        overflow: visible;
+      }
+
+      .company-box {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        min-height: 132px;
+        height: auto;
+        max-height: none;
+        border: none;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        overflow: visible;
+        text-align: left;
+      }
+
+      .logo {
+        height: 62px;
+        width: auto;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        object-position: left top;
+        display: block;
+        margin: 0;
+      }
+
+      .doc-title {
+        position: absolute;
+        top: calc(-10px * var(--layout-text-scale));
+        left: 16.67%;
+        transform: translateX(-50%);
+        display: block;
+        padding: 0;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        font-size: calc(10.6px * var(--layout-text-scale));
+        letter-spacing: 0;
+        font-weight: 700;
+        margin: 0;
+        line-height: 1.1;
+        text-align: center;
+        text-transform: none;
+        white-space: nowrap;
+        z-index: 2;
+      }
+
+      .company-name {
+        text-align: left;
+        font-weight: 700;
+        color: #0b8f6a;
+        font-size: calc(31px * var(--layout-text-scale));
+        line-height: 1.08;
+        margin-top: 0;
+        margin-bottom: calc(2px * var(--layout-text-scale));
+        text-transform: none;
+      }
+
+      .company-line {
+        margin: 0;
+      }
+
+      .user-text {
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: calc(10.8px * var(--layout-text-scale)) !important;
+        line-height: 1.28;
+      }
+
+      .company-details {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      .company-details-wrap {
+        margin-top: calc(1px * var(--layout-text-scale));
+        max-height: none;
+        overflow: visible;
+      }
+
+      .company-details td {
+        border: none;
+        padding: calc(1px * var(--layout-text-scale)) 0;
+        vertical-align: top;
+      }
+
+      .company-line-label {
+        width: 76px;
+        font-weight: 700;
+        font-size: calc(11.2px * var(--layout-text-scale));
+        letter-spacing: 0.14px;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .company-line-value {
+        font-size: calc(11.4px * var(--layout-text-scale));
+        line-height: 1.24;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+        text-align: left;
+      }
+
+      .meta-grid td {
+        border: 1.1px solid #4b5563;
+        padding: calc(8px * var(--layout-text-scale)) calc(10px * var(--layout-text-scale));
+        vertical-align: top;
+        overflow: visible;
+      }
+
+      .party-cell {
+        width: 60%;
+      }
+
+      .meta-cell {
+        width: 13.33%;
+      }
+
+      .section-title {
+        margin: calc(-10px * var(--layout-text-scale)) calc(-12px * var(--layout-text-scale)) calc(8px * var(--layout-text-scale)) calc(-12px * var(--layout-text-scale));
+        padding: calc(8px * var(--layout-text-scale)) calc(12px * var(--layout-text-scale));
+        font-weight: 700;
+        font-size: calc(11.2px * var(--layout-text-scale));
+        text-transform: uppercase;
+        letter-spacing: calc(0.22px * var(--layout-text-scale));
+        border-bottom: 1px solid #cfd9e6;
+        background: #edf3fb;
+      }
+
+      .party-content {
+        margin-top: 4px;
+        white-space: normal;
+        line-height: 1.36;
+        min-height: 130px;
+        height: auto;
+        max-height: none;
+        font-size: calc(11.2px * var(--layout-text-scale));
+        overflow: visible;
+        overflow-wrap: anywhere;
+      }
+
+      .party-primary,
+      .party-company {
+        font-weight: 700;
+        font-size: calc(12.1px * var(--layout-text-scale));
+        line-height: 1.26;
+      }
+
+      .party-company {
+        margin-top: 1px;
+      }
+
+      .party-address {
+        margin-top: 2px;
+        white-space: pre-line;
+        line-height: 1.28;
+      }
+
+      .party-meta {
+        margin-top: 5px;
+      }
+
+      .party-meta-row {
+        margin-top: 1px;
+        line-height: 1.28;
+      }
+
+      .party-meta-label {
+        display: inline-block;
+        min-width: 68px;
+        font-weight: 700;
+      }
+
+      .field-title {
+        font-weight: 700;
+        font-size: calc(9.4px * var(--layout-text-scale));
+        text-transform: uppercase;
+        margin-bottom: 2px;
+      }
+
+      .field-value {
+        font-size: calc(10.8px * var(--layout-text-scale));
+        min-height: calc(19px * var(--layout-text-scale));
+        max-height: calc(40px + (8px * (1 - var(--layout-text-scale))));
+        line-height: 1.28;
+        overflow-wrap: anywhere;
+        overflow: hidden;
+      }
+
+      .continuation-head td {
+        border: 1.1px solid #4b5563;
+        padding: 5px 6px;
+        font-size: calc(9px * var(--layout-text-scale));
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: calc(0.22px * var(--layout-text-scale));
+        background: #edf3fb;
+      }
+
+      .continuation-head .cont-title {
+        width: 70%;
+      }
+
+      .continuation-head .cont-page {
+        width: 30%;
+        text-align: right;
+      }
+
+      .items-table {
+        margin-top: 0;
+        border: 1.1px solid #4b5563;
+      }
+
+      .items-table thead {
+        display: table-header-group;
+      }
+
+      .items-table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .items-table th,
+      .items-table td {
+        border: 1.1px solid #4b5563;
+        padding: calc(5px * var(--layout-text-scale)) calc(4px * var(--layout-text-scale));
+      }
+
+      .items-table th {
+        font-size: calc(9px * var(--layout-text-scale));
+        font-weight: 700;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: calc(0.22px * var(--layout-text-scale));
+        background: #e8eff9;
+      }
+
+      .items-table td {
+        font-size: calc(9.8px * var(--layout-text-scale));
+        vertical-align: top;
+      }
+
+      .items-table .item-row td {
+        height: 8.9mm;
+      }
+
+      .items-spacer-row td {
+        padding: 0;
+      }
+
+      .items-spacer {
+        border: none !important;
+        font-size: 0;
+        line-height: 0;
+        background: transparent;
+      }
+
+      .items-table td.center {
+        text-align: center;
+      }
+
+      .items-table td.right {
+        text-align: right;
+      }
+
+      .items-table .col-sr {
+        width: 5%;
+      }
+
+      .items-table .col-item {
+        width: 38%;
+      }
+
+      .items-table .col-hsn {
+        width: 10%;
+      }
+
+      .items-table .col-qty {
+        width: 8%;
+      }
+
+      .items-table .col-rate {
+        width: 10%;
+      }
+
+      .items-table .col-discount {
+        width: 10%;
+      }
+
+      .items-table .col-per {
+        width: 7%;
+      }
+
+      .items-table .col-value {
+        width: 12%;
+      }
+
+      .continuation-note {
+        margin-top: auto;
+        border: 1.1px solid #4b5563;
+        border-top: none;
+        padding: 5px 6px;
+        text-align: right;
+        font-weight: 700;
+        font-size: 8.5px;
+        text-transform: uppercase;
+        background: #f6f9fd;
+      }
+
+      .closing-block {
+        margin-top: auto;
+        break-inside: avoid-page;
+      }
+
+      .totals-wrap {
+        border: 1.1px solid #4b5563;
+        border-top: none;
+        padding: calc(7px * var(--layout-text-scale)) calc(9px * var(--layout-text-scale));
+        background: #fbfdff;
+      }
+
+      .totals-table {
+        width: 56%;
+        margin-left: auto;
+      }
+
+      .totals-table td {
+        padding: calc(2px * var(--layout-text-scale)) 0;
+        border: none;
+        font-size: calc(9.9px * var(--layout-text-scale));
+      }
+
+      .totals-table .label {
+        text-align: right;
+        padding-right: 10px;
+        font-weight: 700;
+      }
+
+      .totals-table .amount {
+        text-align: right;
+        font-weight: 700;
+      }
+
+      .totals-table .reserve-row.is-hidden {
+        visibility: hidden;
+      }
+
+      .totals-table .grand td {
+        padding-top: calc(4px * var(--layout-text-scale));
+      }
+
+      .amount-words {
+        margin-top: 4px;
+        border-top: 1px solid #a8b3c2;
+        text-align: center;
+        font-size: calc(9.8px * var(--layout-text-scale));
+        font-weight: 700;
+        padding-top: calc(4px * var(--layout-text-scale));
+        background: #f6f9fd;
+      }
+
+      .calc-breakdown {
+        margin-top: 6px;
+        border-top: 1px dashed #b8c4d5;
+        padding-top: 4px;
+      }
+
+      .calc-breakdown-title {
+        font-size: calc(8.8px * var(--layout-text-scale));
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: calc(0.14px * var(--layout-text-scale));
+        margin-bottom: 2px;
+      }
+
+      .calc-breakdown-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      .calc-breakdown-table td {
+        border: none;
+        padding: calc(1px * var(--layout-text-scale)) 0;
+        font-size: calc(8.7px * var(--layout-text-scale));
+        line-height: 1.24;
+        vertical-align: top;
+      }
+
+      .calc-step {
+        width: 4%;
+        font-weight: 700;
+      }
+
+      .calc-label {
+        width: 30%;
+        font-weight: 700;
+      }
+
+      .calc-expression {
+        width: 46%;
+        color: #374151;
+        padding-right: 8px;
+      }
+
+      .calc-value {
+        width: 20%;
+        text-align: right;
+        font-weight: 700;
+      }
+
+      .footer-table {
+        margin-top: -1px;
+      }
+
+      .footer-table td {
+        border: 1.1px solid #4b5563;
+        vertical-align: top;
+        padding: calc(7px * var(--layout-text-scale));
+      }
+
+      .footer-left {
+        width: 68%;
+      }
+
+      .footer-right {
+        width: 32%;
+        text-align: center;
+      }
+
+      .bank-title,
+      .signature-title {
+        font-weight: 700;
+        font-size: calc(9.2px * var(--layout-text-scale));
+        text-transform: uppercase;
+      }
+
+      .bank-row {
+        margin-top: 3px;
+        font-size: calc(9.6px * var(--layout-text-scale));
+        font-weight: 700;
+      }
+
+      .notes-title {
+        margin-top: 4px;
+        font-weight: 700;
+        font-size: calc(9.2px * var(--layout-text-scale));
+        text-transform: uppercase;
+      }
+
+      .notes-content {
+        margin-top: 3px;
+        font-size: calc(9.2px * var(--layout-text-scale));
+        line-height: 1.3;
+        white-space: pre-line;
+        max-height: calc(40px + (8px * (1 - var(--layout-text-scale))));
+        overflow: hidden;
+      }
+
+      .notes-content.small {
+        max-height: calc(26px + (10px * (1 - var(--layout-text-scale))));
+      }
+
+      .signature-space {
+        height: 44px;
+      }
+
+      .sign-label {
+        font-weight: 700;
+        font-size: calc(8.8px * var(--layout-text-scale));
+        text-transform: uppercase;
+      }
+
+      .doc-footer {
+        margin-top: -1px;
+        text-align: center;
+        font-size: calc(8.4px * var(--layout-text-scale));
+        color: #374151;
+        border: 1.1px solid #4b5563;
+        border-top: none;
+        padding: calc(3px * var(--layout-text-scale)) calc(4px * var(--layout-text-scale));
+        background: #f3f7fc;
+      }
+
+      .small {
+        font-size: calc(8.2px * var(--layout-text-scale));
+      }
+    </style>
+  </head>
+  <body class="layout-{{ doc.layout_density|default:'normal' }}">
+    <div class="sheet">
+      <div class="sheet-main">
+        <table class="header-layout">
+          <tr>
+            <td class="logo-cell">
+              <div class="logo-wrap">
+                {% if doc.logo_uri %}
+                <img class="logo" src="{{ doc.logo_uri }}" alt="Company Logo" />
+                {% else %}
+                <div class="company-name">PRISTINE BIOPHARMA</div>
+                {% endif %}
+              </div>
+            </td>
+            <td class="company-cell">
+              <div class="company-wrap">
+                <div class="company-box">
+                  <div class="doc-title">{{ doc.document_title }}</div>
+                  <div class="company-name">{{ doc.company.name|default:"Pristine Biopharma" }}</div>
+                  <div class="company-details-wrap">
+                  <table class="company-details">
+                    <tr>
+                      <td class="company-line-label">Address</td>
+                      <td class="company-line-value user-text">{{ doc.company.address_wrapped|default:doc.company.address }}</td>
+                    </tr>
+                    <tr>
+                      <td class="company-line-label">GST No.</td>
+                      <td class="company-line-value user-text">{{ doc.company.gst_number }}</td>
+                    </tr>
+                    <tr>
+                      <td class="company-line-label">City :</td>
+                      <td class="company-line-value user-text">{{ doc.company.city }}</td>
+                    </tr>
+                    <tr>
+                      <td class="company-line-label">State :</td>
+                      <td class="company-line-value user-text">{{ doc.company.state }}</td>
+                    </tr>
+                    <tr>
+                      <td class="company-line-label">Contact</td>
+                      <td class="company-line-value user-text">{{ doc.company.contact }}</td>
+                    </tr>
+                    <tr>
+                      <td class="company-line-label">Mail :</td>
+                      <td class="company-line-value user-text">{% if doc.company.emails %}{% for email in doc.company.emails %}{{ email }}{% if not forloop.last %}<br />{% endif %}{% endfor %}{% else %}{{ doc.company.email }}{% endif %}</td>
+                    </tr>
+                  </table>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </table>
+
+        <table class="meta-grid">
+          <colgroup>
+            <col style="width: 60%" />
+            <col style="width: 13.3333%" />
+            <col style="width: 13.3333%" />
+            <col style="width: 13.3333%" />
+          </colgroup>
+          <tr>
+            {% if doc.has_buyer and doc.has_consignee %}
+            <td class="party-cell" rowspan="2">
+              <div class="section-title">Buyer (Bill To)</div>
+              <div class="party-content user-text">{% include "billing/_party_block.html" with party=doc.buyer %}</div>
+            </td>
+            {% elif doc.has_buyer %}
+            <td class="party-cell" rowspan="5">
+              <div class="section-title">Buyer (Bill To)</div>
+              <div class="party-content user-text">{% include "billing/_party_block.html" with party=doc.buyer %}</div>
+            </td>
+            {% elif doc.has_consignee %}
+            <td class="party-cell" rowspan="5">
+              <div class="section-title">{{ doc.ship_to_label|default:"Consignee" }} (Ship To)</div>
+              <div class="party-content user-text">{% include "billing/_party_block.html" with party=doc.consignee %}</div>
+            </td>
+            {% else %}
+            <td class="party-cell" rowspan="5">
+              <div class="section-title">Buyer (Bill To)</div>
+              <div class="party-content user-text">Not provided</div>
+            </td>
+            {% endif %}
+            <td class="meta-cell">
+              <div class="field-title">PO No.</div>
+              <div class="field-value user-text">{{ doc.metadata.po_no }}</div>
+            </td>
+            <td class="meta-cell">
+              <div class="field-title">PO Date</div>
+              <div class="field-value user-text">{{ doc.metadata.po_date }}</div>
+            </td>
+            <td class="meta-cell">
+              <div class="field-title">Amendment Date</div>
+              <div class="field-value user-text">{{ doc.metadata.amendment_date }}</div>
+            </td>
+          </tr>
+          <tr>
+            <td class="meta-cell" colspan="3">
+              <div class="field-title">Payment Terms</div>
+              <div class="field-value user-text">{{ doc.metadata.payment_terms }}</div>
+            </td>
+          </tr>
+          <tr>
+            {% if doc.has_buyer and doc.has_consignee %}
+            <td class="party-cell" rowspan="3">
+              <div class="section-title">{{ doc.ship_to_label|default:"Consignee" }} (Ship To)</div>
+              <div class="party-content user-text">{% include "billing/_party_block.html" with party=doc.consignee %}</div>
+            </td>
+            {% endif %}
+            <td class="meta-cell">
+              <div class="field-title">Eway Bill Number</div>
+              <div class="field-value user-text">{{ doc.metadata.eway_bill_no }}</div>
+            </td>
+            <td class="meta-cell">
+              <div class="field-title">Vehicle Number</div>
+              <div class="field-value user-text">{{ doc.metadata.vehicle_no }}</div>
+            </td>
+            <td class="meta-cell">
+              <div class="field-title">Buyer’s Order Number</div>
+              <div class="field-value user-text">{{ doc.metadata.buyer_order_no }}</div>
+            </td>
+          </tr>
+          <tr>
+            <td class="meta-cell" colspan="2">
+              <div class="field-title">Terms Of Delivery</div>
+              <div class="field-value user-text">{{ doc.metadata.terms_of_delivery }}</div>
+            </td>
+            <td class="meta-cell">
+              <div class="field-title">Delivery Note Date</div>
+              <div class="field-value user-text">{{ doc.metadata.delivery_note_date }}</div>
+            </td>
+          </tr>
+          <tr>
+            <td class="meta-cell" colspan="3">
+              <div class="field-title">Destination</div>
+              <div class="field-value user-text">{{ doc.metadata.destination }}</div>
+            </td>
+          </tr>
+        </table>
+
+        {% include "billing/_items_table.html" with rows=doc.first_page_rows spacer_mm=doc.first_page_spacer_mm %}
+
+        {% if doc.show_totals_on_first_page %}
+        {% include "billing/_totals_footer.html" %}
+        {% else %}
+        <div class="continuation-note">Item details continue on next page</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% for page in doc.continuation_pages %}
+    <div class="sheet">
+      <div class="sheet-main">
+        <table class="continuation-head">
+          <tr>
+            <td class="cont-title">{{ doc.document_title }} - Item Continuation</td>
+            <td class="cont-page">Serial: {{ doc.serial_number }} | Page {{ page.page_number }}</td>
+          </tr>
+        </table>
+
+        {% include "billing/_items_table.html" with rows=page.rows spacer_mm=page.spacer_mm %}
+
+        {% if page.is_last %}
+        {% include "billing/_totals_footer.html" %}
+        {% else %}
+        <div class="continuation-note">Item details continue on next page</div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </body>
+</html>

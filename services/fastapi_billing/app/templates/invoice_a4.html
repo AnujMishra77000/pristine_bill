@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      @page {
+        size: A4;
+        margin: 18mm 14mm;
+      }
+      body {
+        font-family: "DejaVu Sans", sans-serif;
+        color: #0f172a;
+        font-size: 12px;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 2px solid #0f766e;
+        padding-bottom: 8px;
+      }
+      .title {
+        font-size: 22px;
+        font-weight: 700;
+        text-align: center;
+      }
+      .section {
+        margin-top: 14px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+      }
+      th,
+      td {
+        border: 1px solid #334155;
+        padding: 6px;
+      }
+      th {
+        background: #e2e8f0;
+      }
+      .totals {
+        width: 45%;
+        margin-left: auto;
+      }
+      .signature {
+        margin-top: 24px;
+        text-align: right;
+      }
+      .muted {
+        color: #475569;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div>
+        <strong>Logo</strong>
+      </div>
+      <div class="title">{{ doc.document_type.value.replace('_', ' ') }}</div>
+      <div style="text-align: right">
+        <div><strong>{{ doc.company.name }}</strong></div>
+        <div>{{ doc.company.address }}</div>
+        <div>{{ doc.company.email }}</div>
+        <div>GST: {{ doc.company.gst_number }}</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <strong>Bill To</strong>
+      <div>{{ doc.buyer.name }}{% if doc.buyer.company_name %} ({{ doc.buyer.company_name }}){% endif %}</div>
+      <div>{{ doc.buyer.address }}</div>
+      <div class="muted">GST: {{ doc.buyer.gst_number or '-' }}</div>
+    </div>
+
+    {% if doc.consignee %}
+    <div class="section">
+      <strong>Ship To</strong>
+      <div>{{ doc.consignee.name }}</div>
+      <div>{{ doc.consignee.address }}</div>
+    </div>
+    {% endif %}
+
+    <div class="section">
+      <table>
+        <thead>
+          <tr>
+            <th>Sr. No.</th>
+            <th>Item Description</th>
+            <th>Qty</th>
+            <th>HSN</th>
+            <th>Rate</th>
+            <th>Per</th>
+            <th>Value (Rs.)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for line in doc.lines %}
+          <tr>
+            <td>{{ line.sr_no }}</td>
+            <td>{{ line.item_description }}</td>
+            <td>{{ line.quantity }}</td>
+            <td>{{ line.hsn_code }}</td>
+            <td>{{ line.rate }}</td>
+            <td>{{ line.unit }}</td>
+            <td>{{ line.line_total }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <table class="totals">
+      <tr>
+        <td>Subtotal</td>
+        <td>{{ doc.totals.subtotal }}</td>
+      </tr>
+      <tr>
+        <td>Discount</td>
+        <td>{{ doc.totals.item_discount_total + doc.totals.document_discount_total }}</td>
+      </tr>
+      <tr>
+        <td>Tax Total</td>
+        <td>{{ doc.totals.tax_total }}</td>
+      </tr>
+      <tr>
+        <td><strong>Rounded Total</strong></td>
+        <td><strong>{{ doc.totals.rounded_total }}</strong></td>
+      </tr>
+    </table>
+
+    <div class="section">
+      <strong>Amount in words:</strong> {{ doc.amount_in_words }}
+    </div>
+
+    <div class="section">
+      <strong>Notes:</strong>
+      <div>{{ doc.notes }}</div>
+    </div>
+
+    <div class="section">
+      <strong>Terms and Conditions:</strong>
+      <div>{{ doc.terms_and_conditions }}</div>
+    </div>
+
+    <div class="signature">
+      <div>For Pristine Biopharma</div>
+      <div style="height: 30px"></div>
+      <div>Authorized Signatory</div>
+    </div>
+  </body>
+</html>
